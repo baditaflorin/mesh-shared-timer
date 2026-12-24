@@ -39,9 +39,9 @@ async function openSettings(page: Page): Promise<Locator> {
   if (await isVisible(legacyDrawer)) return legacyDrawer;
 
   await page.getByLabel("Open settings").click();
-  if (await isVisible(dialog)) return dialog;
-  await expect(legacyDrawer).toBeVisible();
-  return legacyDrawer;
+  // isVisible() does not wait, so wait for whichever panel renders first.
+  await expect(dialog.or(legacyDrawer).first()).toBeVisible();
+  return (await isVisible(dialog)) ? dialog : legacyDrawer;
 }
 
 /**
